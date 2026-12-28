@@ -1,0 +1,43 @@
+{
+  "name": "dsh-task-pad",
+  "version": "0.1.0",
+  "private": true,
+  "description": "在 DSH 右侧栏和 agent 共用一份待办清单，支持按本会话、本工作区或全局保存。",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bluelan-star/dsh-task-pad.git"
+  },
+  "bugs": {
+    "url": "https://github.com/bluelan-star/dsh-task-pad/issues"
+  },
+  "homepage": "https://github.com/bluelan-star/dsh-task-pad#readme",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "todo",
+    "task-pad",
+    "sidebar"
+  ],
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "dsh-better-sidebar"
+      ]
+    }
+  }
+}

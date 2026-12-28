@@ -1,0 +1,4 @@
+# dsh-task-pad bundle patch: insert the Host plugin row.
+- insert:
+    - id: task-pad
+      name: 'dsh-task-pad'
