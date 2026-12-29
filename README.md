@@ -4,7 +4,7 @@
 
 <!-- 配图建议：assets/task-pad.png，只包含合成任务，只截取右侧栏；不要露出真实会话、余额、路径或真实任务。 -->
 
-dsh-task-pad adds a persistent right-sidebar todo pad shared between you and the agent. Tasks can live in the current session, the current workspace, or globally, with nested subtasks and automatic parent completion. The agent uses the `task_pad` tool to add, list, move, rename, toggle, and remove tasks; you can manage the same list in the sidebar. Task data is stored locally, and the plugin adds no telemetry or external network requests. Requires `dsh-better-sidebar` for the sidebar tab.
+dsh-task-pad adds a persistent right-sidebar todo pad shared between you and the agent. Tasks can live in the current session, the current workspace, or globally, with nested subtasks and automatic parent completion. The agent uses the `task_pad` tool to add, list, move, rename, toggle, and remove tasks; you can manage the same list in the sidebar. Task data is stored locally, and the plugin adds no telemetry or external network requests. Requires DSH 0.2.3 or later, and `dsh-better-sidebar` for the sidebar tab.
 
 ## 它能帮你做什么
 
@@ -35,7 +35,7 @@ DSH 自带的“任务管理”用来查看主代理和子代理的运行状态�
 
 ### 前置依赖
 
-- 支持安装插件的 DSH 环境。
+- DSH 0.2.3 或更高版本（本地 API 使用 DSH 的 `connection.requestRejection` 做路由准入）。
 - [dsh-better-sidebar](https://github.com/omdsh-dev/DSH-better-sidebar)：用于注册右侧栏标签，请先安装并启用。
 
 ### 安装本插件
@@ -130,7 +130,7 @@ DSH 自带的“任务管理”用来查看主代理和子代理的运行状态�
 - 插件不采集遥测或使用统计，也不会向外部服务发送任务数据。
 - 任务数据以明文保存在本机；同机有权限的程序可以读取，请自行保护 DSH 数据目录。
 - 任务标题和清单会作为 `task_pad` 工具结果进入会话，并发送给你选择的模型提供方；请不要把密钥等敏感内容写进任务标题。
-- 插件 API 通过 DSH 自己的 Web 服务提供，并沿用宿主的 Host/Origin 访问校验；不要将 DSH 服务直接暴露到不可信网络。
+- 插件 API 通过 DSH 自己的 Web 服务提供，每个请求先经 DSH `connection.requestRejection` 的 Host/Origin 校验与浏览器登录认证（需要 DSH 0.2.3 或更高版本）；不要将 DSH 服务直接暴露到不可信网络。
 - 反馈时请不要公开真实任务数据；安全问题请使用私密漏洞报告。
 
 ## 已知限制

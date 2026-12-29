@@ -31,7 +31,7 @@ import { homedir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { randomUUID } from 'node:crypto'
 
-export const inject = ['webServer', 'tools', 'webRuntime', 'sessions']
+export const inject = ['webServer', 'tools', 'webRuntime', 'sessions', 'connection']
 
 const DATA_DIR = join(process.env.DSH_HOME || join(homedir(), '.dsh'), 'task-pad')
 const DATA_FILE = join(DATA_DIR, 'tasks.json')
@@ -613,6 +613,12 @@ export function apply(ctx) {
     kind: 'prefix',
     path: API_PREFIX,
     handler: async (req, res) => {
+      // DSH route admission: Host/Origin fence plus browser login authentication.
+      const rejection = ctx.connection.requestRejection(req)
+      if (rejection !== undefined) {
+        fail(res, rejection, rejection === 401 ? 'unauthorized' : 'forbidden', 'request not admitted')
+        return
+      }
       if (!isTrustedRequest(req, ctx)) { fail(res, 403, 'forbidden', 'forbidden'); return }
       const pathname = new URL(req.url || '/', 'http://dsh.internal').pathname
       const method = pathname.startsWith(API_PREFIX + '/') ? pathname.slice(API_PREFIX.length + 1) : ''

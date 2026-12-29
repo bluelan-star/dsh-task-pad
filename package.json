@@ -1,9 +1,12 @@
 {
   "name": "dsh-task-pad",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "在 DSH 右侧栏和 agent 共用一份待办清单，支持按本会话、本工作区或全局保存。",
   "license": "MIT",
+  "engines": {
+    "dsh": ">=0.2.3"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/bluelan-star/dsh-task-pad.git"

@@ -12,12 +12,14 @@ process.env.DSH_HOME = home
 const tools = []
 const routes = []
 const sessionHeaders = new Map()
+let admissionRejection
 const ctx = {
   effect(fn) { return fn() },
   tools: { register(tool) { tools.push(tool); return () => {} } },
   webServer: { register(route) { routes.push(route); return () => {} } },
   webRuntime: { trustedHosts: [] },
   sessions: { get(id) { const header = sessionHeaders.get(id); return header ? { header } : undefined } },
+  connection: { requestRejection() { return admissionRejection } },
   get() { return undefined },
 }
 
@@ -78,6 +80,26 @@ test('registers the task_pad tool and the /task-pad/api route', () => {
   assert.equal(typeof route.handler, 'function')
   assert.equal(tool.name, 'task_pad')
   assert.equal(typeof tool.execute, 'function')
+})
+
+test('refuses HTTP calls the DSH connection service does not admit', async () => {
+  admissionRejection = 401
+  try {
+    const unauthorized = await call('GET', 'list?sessionId=s1&scope=session')
+    assert.equal(unauthorized.status, 401)
+    assert.equal(unauthorized.json.error.code, 'unauthorized')
+
+    admissionRejection = 403
+    const forbidden = await call('POST', 'add', { sessionId: 's1', scope: 'session', title: 'must not be stored' })
+    assert.equal(forbidden.status, 403)
+
+    admissionRejection = undefined
+    const listed = await call('GET', 'list?sessionId=s1&scope=session')
+    assert.equal(listed.status, 200)
+    assert.equal(listed.json.data.tasks.length, 0)
+  } finally {
+    admissionRejection = undefined
+  }
 })
 
 test('agent tool can add and list a session task', async () => {
